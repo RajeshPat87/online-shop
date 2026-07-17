@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KiranaKart — Online Shopping</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Kirana<span>Kart</span></div>
+    <nav>
+      <a href="/" class="active">Shop</a>
+      <a href="/actuator/health">Health</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Everything for your desk setup</h1>
+      <p>Served by shop-web &rarr; product-api &rarr; PostgreSQL, running on kind.</p>
+    </section>
+
+    <div class="banner error" th:if="${!apiUp}">
+      product-api is unreachable. Check the backend service and try again.
+    </div>
+
+    <section class="grid" th:if="${apiUp}">
+      <article class="card" th:each="p : ${products}">
+        <div class="cat" th:text="${p.category}">Category</div>
+        <h2 th:text="${p.name}">Product</h2>
+        <p class="desc" th:text="${p.description}">Description</p>
+        <div class="row">
+          <span class="price" th:text="'₹' + ${p.price}">₹0</span>
+          <span class="stock" th:classappend="${p.stock > 0} ? 'in' : 'out'"
+                th:text="${p.stock > 0} ? ${p.stock} + ' in stock' : 'Out of stock'">stock</span>
+        </div>
+        <button class="btn" th:disabled="${p.stock == 0}">Add to cart</button>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <span>Two-tier demo &middot; Spring Boot &middot; PostgreSQL &middot; kind &middot; Terraform &middot; Ansible</span>
+  </footer>
+</body>
+</html>

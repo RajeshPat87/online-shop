@@ -1,0 +1,4 @@
+cluster_name    = "online-shop"
+worker_count    = 2
+http_host_port  = 8080
+https_host_port = 8443

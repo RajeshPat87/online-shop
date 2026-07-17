@@ -1,0 +1,7 @@
+target/
+*.jar
+.terraform/
+*.tfstate*
+kubeconfig-*
+ansible/group_vars/vault.yml
+.DS_Store

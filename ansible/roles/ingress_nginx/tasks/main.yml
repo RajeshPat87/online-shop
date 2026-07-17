@@ -1,0 +1,31 @@
+---
+- name: Add ingress-nginx helm repo
+  ansible.builtin.command: helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
+  register: repo_add
+  changed_when: "'has been added' in repo_add.stdout"
+  failed_when: repo_add.rc != 0 and 'already exists' not in repo_add.stderr
+
+- name: Update helm repos
+  ansible.builtin.command: helm repo update
+  changed_when: false
+
+- name: Install ingress-nginx tuned for kind
+  ansible.builtin.command: >
+    helm upgrade --install ingress-nginx ingress-nginx/ingress-nginx
+    --version {{ ingress_nginx_version }}
+    --namespace ingress-nginx --create-namespace
+    --set controller.hostPort.enabled=true
+    --set controller.service.type=NodePort
+    --set controller.nodeSelector.ingress-ready=\"true\"
+    --set controller.tolerations[0].key=node-role.kubernetes.io/control-plane
+    --set controller.tolerations[0].operator=Exists
+    --set controller.tolerations[0].effect=NoSchedule
+    --wait --timeout 5m
+  register: ingress_install
+  changed_when: "'STATUS: deployed' in ingress_install.stdout"
+
+- name: Wait for ingress controller to be ready
+  ansible.builtin.command: >
+    kubectl -n ingress-nginx wait --for=condition=Ready pod
+    -l app.kubernetes.io/component=controller --timeout=180s
+  changed_when: false

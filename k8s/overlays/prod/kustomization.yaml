@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: shop
+resources:
+  - ../../base
+images:
+  # CI pins immutable digests here, never :latest in prod
+  - name: ghcr.io/OWNER/online-shop/product-api
+    newTag: v1.0.0
+  - name: ghcr.io/OWNER/online-shop/shop-web
+    newTag: v1.0.0

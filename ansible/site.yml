@@ -1,0 +1,12 @@
+---
+- name: Post-configure kind cluster and deploy online-shop
+  hosts: local
+  gather_facts: false
+  vars_files:
+    - group_vars/vault.yml
+  environment:
+    KUBECONFIG: "{{ kubeconfig }}"
+  roles:
+    - cluster_bootstrap
+    - ingress_nginx
+    - app_deploy

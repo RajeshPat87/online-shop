@@ -1,0 +1,37 @@
+---
+- name: Verify cluster is reachable
+  ansible.builtin.command: kubectl cluster-info
+  register: cluster_info
+  changed_when: false
+
+- name: Create application namespace
+  ansible.builtin.command: >
+    kubectl create namespace {{ app_namespace }}
+    --dry-run=client -o yaml
+  register: ns_manifest
+  changed_when: false
+
+- name: Apply namespace (idempotent)
+  ansible.builtin.command: kubectl apply -f -
+  args:
+    stdin: "{{ ns_manifest.stdout }}"
+  register: ns_apply
+  changed_when: "'created' in ns_apply.stdout or 'configured' in ns_apply.stdout"
+
+- name: Create PostgreSQL credentials secret from vault (never committed)
+  ansible.builtin.command: >
+    kubectl -n {{ app_namespace }} create secret generic postgres-credentials
+    --from-literal=username={{ postgres_user }}
+    --from-literal=password={{ postgres_password }}
+    --dry-run=client -o yaml
+  register: secret_manifest
+  changed_when: false
+  no_log: true
+
+- name: Apply secret (idempotent)
+  ansible.builtin.command: kubectl apply -f -
+  args:
+    stdin: "{{ secret_manifest.stdout }}"
+  register: secret_apply
+  changed_when: "'created' in secret_apply.stdout or 'configured' in secret_apply.stdout"
+  no_log: true

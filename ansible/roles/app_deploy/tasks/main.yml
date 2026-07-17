@@ -1,0 +1,30 @@
+---
+- name: Apply kustomize overlay
+  ansible.builtin.command: >
+    kubectl apply -k {{ playbook_dir }}/../k8s/overlays/{{ overlay }}
+  register: app_apply
+  changed_when: "'created' in app_apply.stdout or 'configured' in app_apply.stdout"
+
+- name: Wait for PostgreSQL to be ready
+  ansible.builtin.command: >
+    kubectl -n {{ app_namespace }} rollout status statefulset/postgres --timeout=180s
+  changed_when: false
+
+- name: Wait for product-api rollout
+  ansible.builtin.command: >
+    kubectl -n {{ app_namespace }} rollout status deployment/product-api --timeout=300s
+  changed_when: false
+
+- name: Wait for shop-web rollout
+  ansible.builtin.command: >
+    kubectl -n {{ app_namespace }} rollout status deployment/shop-web --timeout=300s
+  changed_when: false
+
+- name: Smoke test through ingress
+  ansible.builtin.uri:
+    url: "http://shop.localtest.me:8080/"
+    status_code: 200
+  register: smoke
+  retries: 10
+  delay: 6
+  until: smoke.status == 200

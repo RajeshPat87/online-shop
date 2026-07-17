@@ -1,0 +1,6 @@
+---
+kubeconfig: "{{ playbook_dir }}/../infra/terraform/kubeconfig-online-shop"
+app_namespace: shop
+ingress_nginx_version: 4.11.2
+overlay: dev
+# postgres_user / postgres_password come from vault.yml (ansible-vault)
